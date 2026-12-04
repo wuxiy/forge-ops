@@ -26,3 +26,6 @@ gateway/forgeops-gateway-runs/
 deploy/docker-compose/workspace/
 deploy/docker-compose/registry-v2/*
 !deploy/docker-compose/registry-v2/.gitkeep
+
+# 本地环境信息（服务器地址、登录方式、共享库连接等），只放在本机，不入库
+环境要求.md

@@ -47,8 +47,9 @@ FORGEOPS_DB_USER=<用户>
 FORGEOPS_DB_PASSWORD=<口令>
 ```
 
-- 库必须是空的、隔离的 `forgeops_v2`。Flyway 会从零执行迁移，测试会写入数据。
-- 不设这三个变量时，`application.yml` 的默认值是 `jdbc:postgresql://172.16.65.59:5432/forgeops_v2`（用户和口令都是 `forgeops`），也就是 59 服务器上的共享库。跑 `mvn verify` 前一定要显式设置。
+- 每次运行都要用空的、隔离的 `forgeops_v2`。Flyway 会从零执行迁移，测试写入数据后不清理。复用非空库会失败：实测复用后 `VerificationLayerPostgresIT` 撞上唯一约束 `uq_verification_plan_open`。
+- `application.yml` 没有默认数据源。不设这三个变量时 Gateway 启动失败，日志是 `Failed to configure a DataSource`。
+- 需要连共享库时，连接信息取自本地文件 `环境要求.md`（不入库）。不要为了让测试跑起来，把共享库的地址或口令写进任何入库文件。
 - 没有可用数据库时构建失败，不会跳过（Q-02）。
 - `DockerVerificationExecutorIT` 需要本机 Docker，会预先拉取 `alpine:3.20`，并真实创建、销毁一次性验证栈。
 

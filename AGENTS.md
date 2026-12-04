@@ -33,7 +33,7 @@ FORGEOPS_DB_USER=<用户> FORGEOPS_DB_PASSWORD=<口令> \
 mvn verify                               # 单元测试 + PostgreSQL 集成测试
 ```
 
-- `*IT` 集成测试需要一个空的隔离库。不设 `FORGEOPS_DB_*` 时会连到 `application.yml` 的默认数据源，也就是共享服务器 `172.16.65.59` 上的库，所以不要在不设变量时运行 `mvn verify`。
+- `*IT` 集成测试需要一个空的隔离库。`application.yml` 没有默认数据源，必须显式设置 `FORGEOPS_DB_URL`、`FORGEOPS_DB_USER`、`FORGEOPS_DB_PASSWORD`，否则 Gateway 启动失败。
 - 验证脚本 `scripts/verify-v2-*.sh` 的退出码：`0` 全部通过且无跳过，`1` 有失败，`2` 缺前置条件，`3` 有 SKIPPED（不计入通过）。
 
 脚本清单、镜像构建和排障见 [`docs/agents/build-and-test.md`](docs/agents/build-and-test.md)。
@@ -45,7 +45,7 @@ mvn verify                               # 单元测试 + PostgreSQL 集成测�
 - **完成后推送到 `origin/dev`**，由 Owner 做集成测试。`main` 只接收从 `dev` 来的合并。
 - **术语和版本口径以 [`CONTEXT.md`](CONTEXT.md) 为准。** "V0.1" 只指 2026-09 之前的历史材料，"V0.2" 一词已废弃。
 - **方向性变更先有 ADR。** 改动 2.0 的不可变决议或代码安全轨之前，先在 `docs/adr/` 写 ADR。新需求先对照实施计划第 3 节的"明确不做"。
-- **没有默认秘密。** 秘密只来自部署环境，不把令牌或口令写进代码、配置、文档和证据。
+- **没有默认秘密，环境信息只放本地。** 秘密只来自部署环境。令牌、口令、服务器地址和登录方式不写进任何入库文件，只记录在仓库根目录的本地文件 `环境要求.md` 里（已被 `.gitignore` 排除）。
 
 协作流程、Git、测试和证据的细节见 [`docs/agents/conventions.md`](docs/agents/conventions.md)。
 
@@ -56,7 +56,7 @@ mvn verify                               # 单元测试 + PostgreSQL 集成测�
 | 构建、测试、验证脚本、镜像 | [`docs/agents/build-and-test.md`](docs/agents/build-and-test.md) |
 | Gateway、Runtime、SDK 的代码，状态机，数据库迁移 | [`docs/agents/architecture.md`](docs/agents/architecture.md) |
 | 提交、分支、验收证据、协作流程 | [`docs/agents/conventions.md`](docs/agents/conventions.md) |
-| 59 服务器、部署、环境变量、Paseo daemon | [`docs/agents/environment.md`](docs/agents/environment.md) |
+| 共享服务器、部署、环境变量、Paseo daemon | [`docs/agents/environment.md`](docs/agents/environment.md) |
 | `policy/`、`multica/`、`registry/projects/` 等旧目录 | [`docs/agents/v0.1-legacy.md`](docs/agents/v0.1-legacy.md) |
 | 部署步骤与运维 | [`docs/deployment-v2.md`](docs/deployment-v2.md) |
 | 架构决策与修订记录 | [`docs/adr/README.md`](docs/adr/README.md) |

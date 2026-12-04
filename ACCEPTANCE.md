@@ -9,7 +9,7 @@
 
 | # | 结果 | 证据 |
 |---|---|---|
-| A1 | ✅ | `multica-pre-upgrade-20260815-012839.sql.gz`（1.6M）留存于 59 `/root/backups/multica/` |
+| A1 | ✅ | `multica-pre-upgrade-20260815-012839.sql.gz`（1.6M）留存于共享服务器的 multica 备份目录 |
 | A2 | ✅ | fork 合并上游 main（bbb8a5cd），容器重建 healthy；DB 迁移 186→277+ 自动执行；原有数据保留（cywu workspace、issue 均在）；UI :13000 可登录 |
 | A3 | ✅ | 本地 CLI 0.4.26（brew 升级），`multica auth status` 指向 18080 用户 wuxi 有效 |
 | A4 | ✅ | `multica daemon status`：running，检测到 claude 等 7 个 CLI，watch 2 workspace |
@@ -86,11 +86,11 @@
 | # | 项 | 说明 |
 |---|---|---|
 | P1 | GitHub PAT | 提供一个仅限 `wuxiy/forge-ops` 仓库、具备 contents:write + pull-requests:write 的 Token，注入 Coding Agent 环境变量（GITHUB_TOKEN），用于 push 分支与创建 Draft PR |
-| P2 | 服务器操作窗口 | 允许在 172.16.65.59 上重建 multica 容器、新建 forgeops 数据库、追加 nginx 配置（均不触碰其他服务） |
+| P2 | 服务器操作窗口 | 允许在共享服务器上重建 multica 容器、新建 forgeops 数据库、追加 nginx 配置（均不触碰其他服务） |
 
 ## 2. 自行假设（非关键细节，按架构文档推导）
 
-1. Gateway：Spring Boot 4 + Java 21 + Maven；复用 59 上 multica 的 pgvector/pg17 实例，新建独立数据库 `forgeops`（Flyway 管理 schema）；交付 docker-compose + nginx(:18090) 配置，开发期可本地运行。
+1. Gateway：Spring Boot 4 + Java 21 + Maven；复用共享服务器上 multica 的 pgvector/pg17 实例，新建独立数据库 `forgeops`（Flyway 管理 schema）；交付 docker-compose + nginx(:18090) 配置，开发期可本地运行。
 2. SDK：Vue 3 Plugin，包名 `@forgeops/feedback-vue`（monorepo 内，发布名可后改）；axios 拦截器 + fetch patch 双通道请求缓冲（环形 50 条，白名单字段）；截图为可选能力（html2canvas，可配置关闭，失败不阻断）。
 3. 链路：SDK 每请求生成 ULID `X-Request-ID` 并透传；demo-api 用 Filter + MDC 输出结构化 JSON 日志（requestId/traceId/userId/uri/method/status/version/commitSha），并提供按 requestId 查日志摘录的端点供 Gateway 拉取（替代真实 ES，日志查询接口抽象可替换）。
 4. 反馈人身份：V0.1 不接 SSO；表单填写姓名必填，SDK 支持 `getCurrentUser` 注入宿主登录态。
@@ -106,8 +106,8 @@
 
 | # | 验收项 | 验证方式 | 通过标准 |
 |---|---|---|---|
-| A1 | 升级前备份 | `ssh root@172.16.65.59` 执行 pg_dump 并落盘 | 备份文件存在且非空，记录路径 |
-| A2 | Multica Server 升级 | `docker ps` + 访问 `http://172.16.65.59:13000` | 三个容器 healthy；UI 可登录；服务端版本 ≥ v0.4.26；原有账号可登录 |
+| A1 | 升级前备份 | 登录共享服务器执行 pg_dump 并落盘 | 备份文件存在且非空，记录路径 |
+| A2 | Multica Server 升级 | `docker ps` + 访问 multica UI | 三个容器 healthy；UI 可登录；服务端版本 ≥ v0.4.26；原有账号可登录 |
 | A3 | 本地 CLI 升级并连通 | `multica auth status` | Server 指向 18080，用户 wuxi，token 有效 |
 | A4 | 本地 daemon 运行 | `multica daemon status` | Daemon: running，检测到 claude CLI |
 | A5 | engineering workspace + 双 Agent | `multica agent list` | 存在 forgeops-triage、forgeops-coding 且运行时在线 |
@@ -154,7 +154,7 @@
 | # | 验收项 | 通过标准 |
 |---|---|---|
 | E1 | Monorepo 结构符合 §21 | gateway/sdk/examples/registry/schemas/multica/skills/policy/deploy/docs 就位 |
-| E2 | 部署物 | deploy/docker-compose 可在 59 一键起 Gateway；nginx 配置文件交付（:18090） |
+| E2 | 部署物 | deploy/docker-compose 可在共享服务器一键起 Gateway；nginx 配置文件交付（:18090） |
 | E3 | 接入文档 | docs/integration-guide.md：真实 Vue 项目接入 SDK ≤5 步；真实 Spring Boot 接入 Request-ID 链路说明；真实 CI 回调对接说明（含 payload 契约） |
 | E4 | 测试 | Gateway 单测通过（sanitizer/状态机/幂等最低要求）；`mvn verify` 绿 |
 | E5 | 安全底线 | policy/*.yaml 中 autoMerge=false 生效（Gateway 拒绝任何 agent merge 语义回调）；Agent 不持有 forge-ops 之外仓库凭据 |

@@ -1,4 +1,4 @@
-# ForgeOps Gateway 部署（172.16.65.59，复用现有 PG 与 nginx）
+# ForgeOps Gateway 部署（共享服务器，复用现有 PG 与 nginx；环境信息见本地 环境要求.md，不入库）
 #
 # 前置：
 #   1. 在 multica-postgres 中已创建 forgeops 库（见 docs/integration-guide.md）

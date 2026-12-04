@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # 模拟现有 CI/CD 对 ForgeOps Gateway 的三个回调（Phase 3 验收用）
-# 用法: ./scripts/simulate-cicd-callbacks.sh <feedbackId 如 FB-1001> [gatewayUrl] [secret]
+# 用法: ./scripts/simulate-cicd-callbacks.sh <feedbackId 如 FB-1001> [gatewayUrl] <secret>
 set -euo pipefail
 
-FEEDBACK_ID="${1:?用法: $0 <FB-xxxx> [gatewayUrl] [secret]}"
+FEEDBACK_ID="${1:?用法: $0 <FB-xxxx> [gatewayUrl] <secret>}"
 GATEWAY="${2:-http://localhost:8080}"
-SECRET="${3:-forgeops-dev-secret}"
+SECRET="${3:?用法: $0 <FB-xxxx> [gatewayUrl] <secret>}"
 EVENT_BASE="sim-$(date +%s)"
 
 post() {

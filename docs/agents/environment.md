@@ -4,28 +4,36 @@
 
 本页说明开发、测试和部署时环境方面的约定。操作步骤见 [2.0 部署指南](../deployment-v2.md)。
 
-## 59 服务器
+## 环境信息只放在本地
 
-口径由 Owner 确认（2026-12-04），对应仓库根目录 [`环境要求.md`](../../环境要求.md) 的第 1、4、5 条：
+服务器地址、登录方式、共享库的连接信息属于环境隐私，只能记录在仓库根目录的本地文件 `环境要求.md` 里。这个文件被 `.gitignore` 排除，不入库。
 
-- 共享服务器是 `172.16.65.59`，`ssh root@172.16.65.59` 可以免密登录。
-- 依赖组件（PostgreSQL、nginx 等）都部署在这台机器上。**复用现有组件，不再单独部署。**
-- 这台机器上还有其他业务。只做任务必需的改动，不影响其他服务。
+- 不要把地址、登录方式、口令写进任何入库文件，包括文档、配置样例、脚本默认值、测试夹具和验收证据。样例里用占位符。
+- 新克隆里没有 `环境要求.md`。需要连接共享环境时，向 Owner 索取。
+- 连接信息通过环境变量传入，不写进 `application.yml` 或 compose 文件。`application.yml` 没有默认数据源，缺失时 Gateway 启动失败。
+
+`环境要求.md` 至少记录这些内容：
+
+| 内容 | 用途 |
+|---|---|
+| 共享服务器的地址与登录方式 | 运维、部署、查看日志 |
+| 共享库的主机、端口、库名和用户 | 本地运行 Gateway、集成测试 |
+| 共享服务器上现有组件的清单 | 判断哪些可以复用 |
+
+## 共享服务器
+
+口径由 Owner 确认（2026-12-04），对应 `环境要求.md` 的第 1、4、5 条：
+
+- 依赖组件（PostgreSQL、nginx 等）都部署在共享服务器上。**复用现有组件，不再单独部署。**
+- 共享服务器上还有其他业务。只做任务必需的改动，不影响其他服务。
 - 开发完成后由 Owner 手动引入并改造项目，做测试。
 
 `环境要求.md` 的第 2、3 条（Multica server、本地 multica daemon）属于 V0.1 链路，已经作废，见 [v0.1-legacy.md](v0.1-legacy.md)。
 
 ### 与仓库现有文件的差异
 
-- `deploy/docker-compose/forgeops-v2.yml` 自带一个 `postgres:16-alpine` 服务，其中 Gateway 的 `FORGEOPS_DB_URL` 写死为 `postgres:5432`。这与"复用 59 现有 PG"的口径不一致。部署到 59 时不要另起 postgres 容器，`FORGEOPS_DB_URL` 应指向 59 上现有的 PG。compose 文件本身还没有按这个口径修改。
-- `docs/deployment-v2.md` 描述的是单机自包含的部署栈，同样没有体现复用 59 组件的做法。
-
-## 本地运行 Gateway 时的数据源
-
-`application.yml` 的默认数据源是 `jdbc:postgresql://172.16.65.59:5432/forgeops_v2`，用户和口令都是 `forgeops`。
-
-- 本地启动 Gateway 或跑集成测试之前，显式设置 `FORGEOPS_DB_URL`、`FORGEOPS_DB_USER`、`FORGEOPS_DB_PASSWORD`。
-- 集成测试要用空的隔离库，做法见 [build-and-test.md](build-and-test.md)。
+- `deploy/docker-compose/forgeops-v2.yml` 自带一个 `postgres:16-alpine` 服务，其中 Gateway 的 `FORGEOPS_DB_URL` 写死为 `postgres:5432`。这与"复用服务器现有 PG"的口径不一致。部署到共享服务器时不要另起 postgres 容器，`FORGEOPS_DB_URL` 应指向服务器上现有的 PG。compose 文件本身还没有按这个口径修改。
+- `docs/deployment-v2.md` 描述的是单机自包含的部署栈，同样没有体现复用现有组件的做法。
 
 ## 配置与秘密
 

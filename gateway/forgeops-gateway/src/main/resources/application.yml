@@ -5,9 +5,10 @@ spring:
   application:
     name: forgeops-gateway
   datasource:
-    url: ${FORGEOPS_DB_URL:jdbc:postgresql://172.16.65.59:5432/forgeops_v2}
-    username: ${FORGEOPS_DB_USER:forgeops}
-    password: ${FORGEOPS_DB_PASSWORD:forgeops}
+    # 连接信息只由环境提供，没有默认数据源（空默认值与下方 runtime 配置同写法）：缺失时启动失败，不会回落到任何共享库。
+    url: ${FORGEOPS_DB_URL:}
+    username: ${FORGEOPS_DB_USER:}
+    password: ${FORGEOPS_DB_PASSWORD:}
   jpa:
     hibernate:
       ddl-auto: validate
