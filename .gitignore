@@ -26,3 +26,10 @@ gateway/forgeops-gateway-runs/
 deploy/docker-compose/workspace/
 deploy/docker-compose/registry-v2/*
 !deploy/docker-compose/registry-v2/.gitkeep
+
+# 本地环境信息（服务器地址、登录方式、共享库连接等），只放在本机，不入库
+环境要求.md
+
+# V0.1 项目注册：仓库只自带 demo-app；其他项目的注册属于部署方的环境信息，只放在本地
+registry/projects/*
+!registry/projects/demo-app.yaml

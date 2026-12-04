@@ -19,7 +19,7 @@ V0.2 提案（2026-09-16）为 ForgeOps 增加 Verification Layer：Change Intel
 
 1. **立即并入**：验证层作为 2.0 的范围扩展立即进入当前实施，不等 Phase 9 Go 决策，也不新开独立的 "V0.2" 版本分支。版本口径统一为 2.x，文档与代码不再使用 "V0.2" 指代本线。
 2. **概念采纳、载体重写**：采纳提案的验证层概念与设计原则（AI 规划/确定性判定分离、Change-driven、Risk-based、全部验证产生 Evidence）；不采纳其与 2.0 冲突的载体：MyBatis-Flex（沿用 JPA）、React/Next.js UI（2.0 不做前端）、8 引擎 Runner SPI 注册面（按 ADR-0004 以真实需求逐个引入）、提案的仓库结构（沿用 gateway/runtime/sdk 布局）。
-3. **试点沿用 2.0 已注册的两个 GitHub 仓库**，复用已受控验证的 Webhook/Check Run/Deployment 边界；不新设 dogfood 仓库；GitLab/akso 适配延后到验证层闭环跑通之后。
+3. **试点沿用 2.0 已注册的两个 GitHub 仓库**，复用已受控验证的 Webhook/Check Run/Deployment 边界；不新设 dogfood 仓库；GitLab 适配延后到验证层闭环跑通之后。
 4. **补偿纪律**（对冲"未完成 DEL 真实签收即改主链"的风险）：
    - 验收清单先增补 `VER-*` 组（PR 门禁、Gate、autoMerge、混合执行、Multica 验证通道），每项给出可判定通过标准后才开始对应实现；
    - 验证层每个切片单独提交，不与既有 Phase 收尾工作混在同一提交；
