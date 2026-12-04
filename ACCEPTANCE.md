@@ -10,8 +10,8 @@
 | # | 结果 | 证据 |
 |---|---|---|
 | A1 | ✅ | `multica-pre-upgrade-20260815-012839.sql.gz`（1.6M）留存于共享服务器的 multica 备份目录 |
-| A2 | ✅ | fork 合并上游 main（bbb8a5cd），容器重建 healthy；DB 迁移 186→277+ 自动执行；原有数据保留（cywu workspace、issue 均在）；UI :13000 可登录 |
-| A3 | ✅ | 本地 CLI 0.4.26（brew 升级），`multica auth status` 指向 18080 用户 wuxi 有效 |
+| A2 | ✅ | fork 合并上游 main（bbb8a5cd），容器重建 healthy；DB 迁移 186→277+ 自动执行；原有数据保留（既有 workspace、issue 均在）；UI 可登录 |
+| A3 | ✅ | 本地 CLI 0.4.26（brew 升级），`multica auth status` 指向 Multica Server，登录 token 有效 |
 | A4 | ✅ | `multica daemon status`：running，检测到 claude 等 7 个 CLI，watch 2 workspace |
 | A5 | ✅ | engineering workspace（ENG 前缀）+ forgeops-triage/forgeops-coding 双 Agent（claude runtime online）+ 对应 Skill 已挂载 |
 | A6 | ✅ | Issue ENG-1 → Coding Agent 自主 SSH clone → 分支 `feature/agent/A6-TEST` → commit e88f910 → push 远端可见；ENG-4 补验（凭据注入后）：Agent 经 GitHub API **全自动创建 Draft PR #1**（https://github.com/wuxiy/forge-ops/pull/1） |
@@ -108,7 +108,7 @@
 |---|---|---|---|
 | A1 | 升级前备份 | 登录共享服务器执行 pg_dump 并落盘 | 备份文件存在且非空，记录路径 |
 | A2 | Multica Server 升级 | `docker ps` + 访问 multica UI | 三个容器 healthy；UI 可登录；服务端版本 ≥ v0.4.26；原有账号可登录 |
-| A3 | 本地 CLI 升级并连通 | `multica auth status` | Server 指向 18080，用户 wuxi，token 有效 |
+| A3 | 本地 CLI 升级并连通 | `multica auth status` | Server 指向 Multica Server，登录 token 有效 |
 | A4 | 本地 daemon 运行 | `multica daemon status` | Daemon: running，检测到 claude CLI |
 | A5 | engineering workspace + 双 Agent | `multica agent list` | 存在 forgeops-triage、forgeops-coding 且运行时在线 |
 | A6 | Git 打通 | 手动建 Multica Issue 指派 Coding Agent | Agent 在本地 checkout wuxiy/forge-ops → 新分支 → commit → push → GitHub 上可见 Draft PR |

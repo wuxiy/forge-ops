@@ -277,7 +277,7 @@ Conclusion: PASS / FAIL / SKIPPED / ENV_BLOCKED
 
 | 角色 | 责任 | 结论 | 签名/日期 |
 |---|---|---|---|
-| 实施者 | 提交逐项结果和证据，不自行豁免失败项 | 待执行 | |
+| 实施者 | 提交逐项结果和证据，不自行豁免失败项 | 已提交：逐项结果见第 3 至 13 节，证据见 `docs/evidence/v2.0/` | 见提交 `9a73163`，2026-09-17 |
 | Owner | 审核范围、Human Gate、价值指标和 Go/Pivot/Stop | MANUAL_PENDING | |
 | 独立复核者 | 复跑关键 P0、检查真实外部证据和样本统计 | MANUAL_PENDING | |
 

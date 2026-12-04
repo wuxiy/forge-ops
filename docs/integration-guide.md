@@ -106,7 +106,7 @@ attachAxios(axiosInstance, collector)
 
 ## 二·B、Node.js（Fastify 5）接入 Request-ID 链路
 
-> 参考实现：akso-agent-databot（`server/src/forgeops/tracing.ts` + index.ts 三行注册）
+> 参考实现：任一已接入的 Node 项目（`server/src/forgeops/tracing.ts` + index.ts 三行注册）
 
 零依赖单文件插件（源头 `sdk/forgeops-tracing-fastify`），复制到目标项目即可：
 
@@ -123,7 +123,7 @@ await setupForgeopsTracing(app, {
 })
 ```
 
-自动获得与 Spring Boot Starter 等价能力：X-Request-ID 透传/回显（ULID）、结构化访问日志（含 exception）、`GET /api/version`、`GET /api/admin/requests/{requestId}`。实测：akso FB-1005 的 Context Pack 自动补齐 10 条 Fastify 日志摘录。
+自动获得与 Spring Boot Starter 等价能力：X-Request-ID 透传/回显（ULID）、结构化访问日志（含 exception）、`GET /api/version`、`GET /api/admin/requests/{requestId}`。实测：一个已接入项目的 FB-1005 的 Context Pack 自动补齐 10 条 Fastify 日志摘录。
 
 **前端跨仓库分发**（目标项目不在本 monorepo）：`node scripts/build-integration-bundle.mjs` 生成自包含单文件（`forgeops-feedback.mjs` + `.d.ts`，react 外部化），复制进目标项目 `src/forgeops/` 后：
 
@@ -159,7 +159,7 @@ initForgeOpsFeedback({ gatewayUrl, projectId, environment: 'test' })
 
 1. `registry/projects/<id>.yaml` 一份（repo/branch/agents/policy/observability/**feedback.prefix**）
 
-**反馈编号规则**：registry 配置 `feedback.prefix`（项目短码，如 akso-agent-databot→`ADB`）后，该项目反馈编号为 `ADB-FB-1001` 起独立递增；未配置则沿用全局 `FB-n`。multica 侧 workspace/project 也在此 YAML 配置（`multica.workspace`/`multica.project` 按名称自动解析）。Agent 产出的 MR 标题模板：`fix(<反馈标识> / <multica Issue标识>): <摘要>`（如 `fix(ADB-FB-1001 / AKSO-2): ...`）——multica 靠 Issue 标识自动关联 MR。
+**反馈编号规则**：registry 配置 `feedback.prefix`（项目短码，如 `DEMO`）后，该项目反馈编号为 `DEMO-FB-1001` 起独立递增；未配置则沿用全局 `FB-n`。multica 侧 workspace/project 也在此 YAML 配置（`multica.workspace`/`multica.project` 按名称自动解析）。Agent 产出的 MR 标题模板：`fix(<反馈标识> / <multica Issue标识>): <摘要>`（如 `fix(DEMO-FB-1001 / ENG-2): ...`）——multica 靠 Issue 标识自动关联 MR。
 2. `POST /api/v1/projects/reload` 或重启 Gateway
 3. 业务前端接入 SDK（上面第一节）
 4. 业务后端接入 Request-ID 链路（上面第二节）

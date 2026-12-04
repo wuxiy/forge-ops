@@ -9,7 +9,7 @@
  *
  * 用法（server/src/index.ts）：
  *   import { forgeopsTracing } from './forgeops/tracing.js'
- *   await app.register(forgeopsTracing, { serviceName: 'akso-agent-databot' })
+ *   await app.register(forgeopsTracing, { serviceName: 'your-service' })
  *
  * 可选项：
  *   serviceName        日志/版本端点中的服务名（默认 'unknown-app'）

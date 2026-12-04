@@ -18,7 +18,7 @@ post() {
 }
 
 echo "== 1/3 git: PR merged（人工 merge 后触发）=="
-post git "{\"projectId\":\"demo-app\",\"feedbackId\":\"$FEEDBACK_ID\",\"externalEventId\":\"$EVENT_BASE-git\",\"eventType\":\"PR_MERGED\",\"actor\":\"wuxi\",\"actorType\":\"USER\",\"prUrl\":\"https://github.com/wuxiy/forge-ops/pull/1\",\"commitSha\":\"$(git rev-parse --short HEAD 2>/dev/null || echo sim)\",\"status\":\"MERGED\"}"
+post git "{\"projectId\":\"demo-app\",\"feedbackId\":\"$FEEDBACK_ID\",\"externalEventId\":\"$EVENT_BASE-git\",\"eventType\":\"PR_MERGED\",\"actor\":\"<merge-user>\",\"actorType\":\"USER\",\"prUrl\":\"https://github.com/wuxiy/forge-ops/pull/1\",\"commitSha\":\"$(git rev-parse --short HEAD 2>/dev/null || echo sim)\",\"status\":\"MERGED\"}"
 
 echo "== 2/3 ci: 构建成功 =="
 post ci "{\"projectId\":\"demo-app\",\"feedbackId\":\"$FEEDBACK_ID\",\"externalEventId\":\"$EVENT_BASE-ci\",\"eventType\":\"BUILD_SUCCESS\",\"pipelineId\":\"sim-12831\",\"status\":\"SUCCESS\"}"
