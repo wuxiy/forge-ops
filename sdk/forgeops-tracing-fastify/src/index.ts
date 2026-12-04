@@ -5,15 +5,18 @@
  *  - X-Request-ID 透传/生成（ULID，与前端 SDK 一致）+ 响应回显
  *  - 结构化 JSON 访问日志（pino 的 ACCESS logger 或 stdout）
  *  - GET /api/version                     -> {service, version, commit}
- *  - GET /api/admin/requests/glm-5.3_common  -> ForgeOps Gateway Context Pack 日志摘录入口
+ *  - GET /api/admin/requests/{requestId}   -> ForgeOps Gateway Context Pack 日志摘录入口
  *
- * 用法（server/src/index.ts）：
- *   import { forgeopsTracing } from './forgeops/tracing.js'
- *   await app.register(forgeopsTracing, { serviceName: 'your-service' })
+ * 用法（server/src/index.ts；直接调用形式，hooks 对全部路由生效）：
+ *   import { setupForgeopsTracing } from './forgeops/tracing.js'
+ *   await setupForgeopsTracing(app, { serviceName: 'your-service' })
+ *
+ * 经 app.register(forgeopsTracing) 注册时，hooks 只作用于插件 scope 内的路由，
+ * 业务路由要全量覆盖必须像上面这样直接调用（详见 setupForgeopsTracing 的说明）。
  *
  * 可选项：
  *   serviceName        日志/版本端点中的服务名（默认 'unknown-app'）
- *   version / commit   版本信息（默认读 package.json / env）
+ *   version / commit   版本信息（默认读环境变量 APP_VERSION / APP_COMMIT）
  *   exposeRequestLogs  是否暴露日志查询端点（默认 true）
  *   trackedRequests    内存缓冲条数（默认 500）
  *   logger             可选 pino 实例；缺省用 console
@@ -39,7 +42,8 @@ function ulid(): string {
     out = ULID_ENC[time % 32] + out
     time = Math.floor(time / 32)
   }
-  const bytes = new Uint8Array(10)
+  // 随机部分 16 位 base32（80 位），加 10 位时间共 26 位，与 ULID 规范一致
+  const bytes = new Uint8Array(16)
   RANDOM.getRandomValues(bytes)
   let entropy = ''
   for (const b of bytes) entropy += ULID_ENC[b % 32]
@@ -138,10 +142,10 @@ export const setupForgeopsTracing = async (app: FastifyInstance, opts: ForgeopsT
     ;(req as any).forgeopsStartAt = Date.now()
   })
 
-  // 3) 版本端点（SDK getBackendInfo 消费）
+  // 4) 版本端点（SDK getBackendInfo 消费）
   app.get('/api/version', async () => ({ service: serviceName, version, commit }))
 
-  // 4) 按 requestId 查日志（ForgeOps Gateway Context Pack 拉取入口）
+  // 5) 按 requestId 查日志（ForgeOps Gateway Context Pack 拉取入口）
   if (exposeRequestLogs) {
     app.get('/api/admin/requests/:requestId', async (req, reply) => {
       const { requestId } = req.params as { requestId: string }
