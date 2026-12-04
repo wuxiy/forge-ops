@@ -42,7 +42,8 @@ function ulid(): string {
     out = ULID_ENC[time % 32] + out
     time = Math.floor(time / 32)
   }
-  const bytes = new Uint8Array(10)
+  // 随机部分 16 位 base32（80 位），加 10 位时间共 26 位，与 ULID 规范一致
+  const bytes = new Uint8Array(16)
   RANDOM.getRandomValues(bytes)
   let entropy = ''
   for (const b of bytes) entropy += ULID_ENC[b % 32]
@@ -141,10 +142,10 @@ export const setupForgeopsTracing = async (app: FastifyInstance, opts: ForgeopsT
     ;(req as any).forgeopsStartAt = Date.now()
   })
 
-  // 3) 版本端点（SDK getBackendInfo 消费）
+  // 4) 版本端点（SDK getBackendInfo 消费）
   app.get('/api/version', async () => ({ service: serviceName, version, commit }))
 
-  // 4) 按 requestId 查日志（ForgeOps Gateway Context Pack 拉取入口）
+  // 5) 按 requestId 查日志（ForgeOps Gateway Context Pack 拉取入口）
   if (exposeRequestLogs) {
     app.get('/api/admin/requests/:requestId', async (req, reply) => {
       const { requestId } = req.params as { requestId: string }
