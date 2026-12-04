@@ -2,7 +2,7 @@
 
 > 依据：[`forgeops-2.0-implementation-plan.md`](./forgeops-2.0-implementation-plan.md)
 >
-> 状态：待实施、待执行
+> 状态：已执行，逐项结果见第 3 至 13 节的各组表格；最终签收见第 15 节
 >
 > 日期：2026-09-12
 >
