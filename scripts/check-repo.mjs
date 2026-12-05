@@ -244,7 +244,8 @@ if (args.message) { // commit-msg 钩子：提交还不存在，检查暂存的�
 }
 if (args.range) {
   const problems = []
-  for (const row of git('log', '--format=%H%x09%P%x09%s', args.range).split('\n').filter(Boolean)) {
+  // on-main 时范围按第一父链算：dev 的普通提交在 dev 推送时已查过标题，main 上只看新增的合并提交
+  for (const row of git('log', ...(args['on-main'] ? ['--first-parent'] : []), '--format=%H%x09%P%x09%s', args.range).split('\n').filter(Boolean)) {
     const [sha, parents, subject] = row.split('\t')
     const short = sha.slice(0, 7)
     if (parents.split(' ').length > 1) {
