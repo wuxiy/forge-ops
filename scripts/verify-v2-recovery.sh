@@ -3,7 +3,8 @@
 # 真实进程：Gateway + Runtime + 隔离 PostgreSQL。
 # 注入：Gateway 处理中 kill -9 重启；PostgreSQL 短暂中断；Runtime 中断后恢复。
 set -uo pipefail
-CURL="curl --max-time 30"
+CURL="curl --max-time 30 --noproxy *"
+# --noproxy：设了 http_proxy/all_proxy 的 shell 里，访问 127.0.0.1 会被代理拦截
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 GATEWAY="$ROOT/gateway/forgeops-gateway"

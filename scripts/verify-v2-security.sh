@@ -2,7 +2,8 @@
 # ForgeOps 2.0 安全验证（SEC-04/12，OPS-03/04）
 # 真实检查：无默认秘密启动失败、Runtime 不发布端口、Webhook 签名与重放、日志无秘密。
 set -uo pipefail
-CURL="curl --max-time 30"
+CURL="curl --max-time 30 --noproxy *"
+# --noproxy：设了 http_proxy/all_proxy 的 shell 里，访问 127.0.0.1 会被代理拦截
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 GATEWAY="$ROOT/gateway/forgeops-gateway"

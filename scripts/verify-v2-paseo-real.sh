@@ -56,14 +56,14 @@ node "$RUNTIME/dist/server.js" > "$WORKDIR/runtime.log" 2>&1 &
 RUNTIME_PID=$!
 PROBE=000
 for i in $(seq 1 15); do
-  PROBE="$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 http://127.0.0.1:$RUNTIME_PORT/v1/runs/probe 2>/dev/null || echo 000)"
+  PROBE="$(curl -s --noproxy '*' -o /dev/null -w '%{http_code}' --max-time 3 http://127.0.0.1:$RUNTIME_PORT/v1/runs/probe 2>/dev/null || echo 000)"
   [ "$PROBE" = 401 ] && break; sleep 2
 done
 [ "$PROBE" = 401 ] && record PASS "runtime-up" "service-token challenge enforced" \
   || { record FAIL "runtime-up" "probe=$PROBE see $WORKDIR/runtime.log"; summary; exit 1; }
 
 submit() { # payload-file
-  curl -s --max-time 240 -X POST -H "Authorization: Bearer $SERVICE_TOKEN" \
+  curl -s --noproxy '*' --max-time 240 -X POST -H "Authorization: Bearer $SERVICE_TOKEN" \
     -H "Content-Type: application/json" -d @"$1" http://127.0.0.1:$RUNTIME_PORT/v1/runs
 }
 
@@ -103,7 +103,7 @@ PY
 # provider-side single instance
 PROVIDER_ID=$(python3 -c "import json,glob;print(json.load(open(sorted(glob.glob('$WORKDIR/ver05-*.json'))[0]))['providerRunId'])" 2>/dev/null)
 if [ -n "$PROVIDER_ID" ]; then
-  curl -s --max-time 60 -X POST -H "Authorization: Bearer $SERVICE_TOKEN" "http://127.0.0.1:$RUNTIME_PORT/v1/runs/$(python3 -c "import json,glob;print(json.load(open(sorted(glob.glob('$WORKDIR/ver05-*.json'))[0]))['idempotencyKey'])")" >/dev/null
+  curl -s --noproxy '*' --max-time 60 -X POST -H "Authorization: Bearer $SERVICE_TOKEN" "http://127.0.0.1:$RUNTIME_PORT/v1/runs/$(python3 -c "import json,glob;print(json.load(open(sorted(glob.glob('$WORKDIR/ver05-*.json'))[0]))['idempotencyKey'])")" >/dev/null
 fi
 
 # ---------------------------------------------------------------- VER-06 cancel on the real channel
@@ -116,7 +116,7 @@ EOF
 CANCEL_KEY=$(python3 -c "import json;print(json.load(open('$WORKDIR/ver06.json'))['idempotencyKey'])")
 SUBMIT_STATE=$(submit "$WORKDIR/ver06.json" | python3 -c "import json,sys;print(json.load(sys.stdin)['state'])" 2>/dev/null)
 sleep 3
-CANCEL_STATE=$(curl -s --max-time 60 -X POST -H "Authorization: Bearer $SERVICE_TOKEN" \
+CANCEL_STATE=$(curl -s --noproxy '*' --max-time 60 -X POST -H "Authorization: Bearer $SERVICE_TOKEN" \
   "http://127.0.0.1:$RUNTIME_PORT/v1/runs/$CANCEL_KEY" | python3 -c "import json,sys;print(json.load(sys.stdin)['state'])" 2>/dev/null)
 [ "$CANCEL_STATE" = "CANCELLED" ] && record PASS "ver06-real-cancel" "provider run stopped, snapshot CANCELLED (submit=$SUBMIT_STATE)" \
   || record FAIL "ver06-real-cancel" "submit=$SUBMIT_STATE cancel=$CANCEL_STATE"
@@ -128,7 +128,7 @@ if [ "${FORGEOPS_PASEO_MANAGE:-false}" = "true" ]; then
   if [ -n "$PASEO_CLI" ]; then
     (cd "$WORKDIR" && "$PASEO_CLI" daemon stop >/dev/null 2>&1)
     T0=$(date +%s)
-    OUTAGE_STATE=$(curl -s --max-time 30 -H "Authorization: Bearer $SERVICE_TOKEN" \
+    OUTAGE_STATE=$(curl -s --noproxy '*' --max-time 30 -H "Authorization: Bearer $SERVICE_TOKEN" \
       "http://127.0.0.1:$RUNTIME_PORT/v1/runs/$CANCEL_KEY" | python3 -c "import json,sys;print(json.load(sys.stdin)['state'])" 2>/dev/null)
     TOOK=$(( $(date +%s) - T0 ))
     (cd "$WORKDIR" && "$PASEO_CLI" daemon start $( [ -n "${FORGEOPS_PASEO_HOME:-}" ] && echo --home "$FORGEOPS_PASEO_HOME" ) --port "$PASEO_PORT" --no-relay --no-mcp --no-web-ui >/dev/null 2>&1)

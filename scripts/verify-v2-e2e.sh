@@ -4,7 +4,8 @@
 # Compose 静态校验、真实 Gateway/Runtime 进程上的 API 与边界验证。
 # 任何断言失败 → FAIL；未配置外部系统（Paseo daemon/GitHub）→ 显式 SKIPPED，不计入通过。
 set -uo pipefail
-CURL="curl --max-time 30"
+CURL="curl --max-time 30 --noproxy *"
+# --noproxy：设了 http_proxy/all_proxy 的 shell 里，访问 127.0.0.1 会被代理拦截
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 GATEWAY="$ROOT/gateway/forgeops-gateway"

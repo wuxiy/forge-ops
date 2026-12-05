@@ -20,7 +20,7 @@ deploy/docker-compose/data/
 # OS
 .DS_Store
 
-# AGT-10 per-run worktrees created by integration tests
+# AGT-10 早期集成测试在宿主仓库留下的 per-run worktree；集成测试现已改用临时仓库，本机残留不入库
 gateway/forgeops-gateway-runs/
 # v2 部署机的试点 workspace 与运行 registry（由部署方提供，不入库）
 deploy/docker-compose/workspace/
@@ -29,6 +29,11 @@ deploy/docker-compose/registry-v2/*
 
 # 本地环境信息（服务器地址、登录方式、共享库连接等），只放在本机，不入库
 环境要求.md
+# 仓库检查的本地补充规则（内部标识），只放在本机
+scripts/check-repo.local.json
+
+# demo 应用的构建缓存
+examples/demo-app/*/.vite/
 
 # V0.1 项目注册：仓库只自带 demo-app；其他项目的注册属于部署方的环境信息，只放在本地
 registry/projects/*

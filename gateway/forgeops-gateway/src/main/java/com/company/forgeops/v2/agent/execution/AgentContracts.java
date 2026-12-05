@@ -136,11 +136,14 @@ public final class AgentContracts {
             }
             List<CategorySelection> selected = categorySelections(root, "selectedCategories");
             List<CategorySelection> skipped = categorySelections(root, "skippedCategories");
-            Set<String> overlap = new HashSet<>();
-            selected.forEach(selection -> overlap.add(selection.category()));
-            if (selected.stream().map(CategorySelection::category).distinct().count() != selected.size()
+            Set<String> selectedCategories = new HashSet<>();
+            selected.forEach(selection -> selectedCategories.add(selection.category()));
+            if (selectedCategories.size() != selected.size()
                     || skipped.stream().map(CategorySelection::category).distinct().count() != skipped.size()) {
                 throw new IllegalArgumentException("verification plan categories must be unique per list");
+            }
+            if (skipped.stream().anyMatch(selection -> selectedCategories.contains(selection.category()))) {
+                throw new IllegalArgumentException("verification plan cannot select and skip the same category");
             }
             return new VerificationPlanResult(root.get("riskLevel").asString(), redact(root.get("summary").asString()),
                     selected, skipped);

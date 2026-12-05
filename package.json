@@ -1,4 +1,11 @@
 {
+	"engines": {
+		"node": ">=22"
+	},
+	"scripts": {
+		"check": "pnpm -r typecheck && pnpm -r test && node scripts/check-repo.mjs",
+		"prepare": "node scripts/setup-hooks.mjs"
+	},
 	"devDependencies": {
 		"esbuild": "^0.28.2"
 	},

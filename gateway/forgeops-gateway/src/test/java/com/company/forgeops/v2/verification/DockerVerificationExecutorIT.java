@@ -11,13 +11,15 @@ import com.company.forgeops.v2.verification.executor.VerificationExecutor;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermission;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
 /**
  * VER-10/21/22/23: real one-shot Docker stacks. A non-allowlisted image is refused before anything runs;
@@ -28,8 +30,7 @@ class DockerVerificationExecutorIT {
 
     private static final String IMAGE = "alpine:3.20";
 
-    @TempDir
-    static Path taskRoot;
+    private static Path taskRoot;
 
     private static VerificationProperties properties;
 
@@ -46,12 +47,38 @@ class DockerVerificationExecutorIT {
         if (!pull.waitFor(300, TimeUnit.SECONDS) || pull.exitValue() != 0) {
             throw new IllegalStateException("Cannot pre-pull the allowlisted image " + IMAGE + ": " + pullOutput);
         }
+        taskRoot = Files.createDirectories(Path.of(System.getProperty("java.io.tmpdir"),
+                "forgeops-docker-it-" + UUID.randomUUID()));
         properties = new VerificationProperties();
         properties.setExecutorEnabled(true);
         properties.setExecutorTaskRoot(taskRoot);
         properties.setExecutorAllowedImages(List.of(IMAGE));
         properties.setExecutorGlobalConcurrency(1);
         properties.setExecutorRunTimeoutSeconds(60);
+    }
+
+    @AfterAll
+    static void removeTaskRoot() throws IOException, InterruptedException {
+        if (taskRoot == null || !Files.isDirectory(taskRoot)) {
+            return;
+        }
+        // 任务产物按 ADR-0010 留在任务目录里，测试结束后统一清掉。Linux 上产物属容器用户（65534），
+        // 宿主进程删不掉（ADR-0014 的已知影响），用一个无网络的 root 容器执行固定的清理命令：
+        // 这是可信的基础设施命令，不复用任务沙箱的 cap-drop/uid 限制；只挂载任务根目录。
+        Process clean = new ProcessBuilder("docker", "run", "--rm", "--network", "none",
+                "--security-opt", "no-new-privileges", "--volume", taskRoot + ":/task", IMAGE,
+                "sh", "-c", "rm -rf /task/* 2>/dev/null; true").redirectErrorStream(true).start();
+        new String(clean.getInputStream().readAllBytes());
+        clean.waitFor(60, TimeUnit.SECONDS);
+        try (var remaining = Files.walk(taskRoot)) {
+            remaining.sorted(Comparator.reverseOrder()).forEach(path -> {
+                try {
+                    Files.delete(path);
+                } catch (IOException ignored) {
+                    // 清理容器没能删掉的残余留给系统临时目录清理，测试不因此失败
+                }
+            });
+        }
     }
 
     private VerificationExecutor executor() {
@@ -91,6 +118,19 @@ class DockerVerificationExecutorIT {
         assertEquals("exit=0", result.message());
         assertNotNull(result.outputDigest());
         assertEquals(0, dockerNetworkCount(), "no verification networks remain");
+    }
+
+    @Test
+    void ver10taskDirectoryIsWritableByTheContainerUser() throws Exception {
+        // ADR-0014：Linux 上任务目录按默认权限只有属主可写，曾在 Linux CI 上把良性任务打成 exit=1；
+        // macOS 的 Docker 对挂载目录的属主宽松，掩盖过这个问题，所以这里直接断言目录权限而不是只看运行结果。
+        var task = new VerificationExecutor.ExecutorTask(UUID.randomUUID(), "E2E", 1, IMAGE, List.of("true"),
+                "head-sha", null);
+        var result = executor().execute(task);
+        assertTrue(result.passed(), result.message());
+        var permissions = Files.getPosixFilePermissions(taskRoot.resolve(task.planId() + "-E2E-1"));
+        assertTrue(permissions.contains(PosixFilePermission.OTHERS_WRITE) && permissions.contains(PosixFilePermission.OTHERS_EXECUTE),
+                "the task directory must be writable by the unprivileged container user, was: " + permissions);
     }
 
     @Test

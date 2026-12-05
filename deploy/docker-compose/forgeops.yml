@@ -1,7 +1,7 @@
 # ForgeOps Gateway 部署（共享服务器，复用现有 PG 与 nginx；环境信息见本地 环境要求.md，不入库）
 #
 # 前置：
-#   1. 在 multica-postgres 中已创建 forgeops 库（见 docs/integration-guide.md）
+#   1. 在 multica-postgres 中已创建 forgeops 库（见 legacy/integration-guide.md）
 #   2. gateway 镜像已构建：在仓库根目录
 #      docker build -t forgeops-gateway:dev -f gateway/forgeops-gateway/Dockerfile .
 #
