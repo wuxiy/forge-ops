@@ -20,7 +20,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const args = Object.fromEntries(process.argv.slice(2).map(a => { const [k, ...v] = a.replace(/^--/, '').split('='); return [k, v.join('=') || true] }))
 const git = (...a) => { try { return execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] }) } catch { return '' } }
 const files = git('ls-files').split('\n').filter(Boolean)
-const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8')
+// 已跟踪但在工作区里删掉了的文件按空内容处理：提交钩子在删除还没暂存时也会运行
+const read = (rel) => { const p = path.join(ROOT, rel); return fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : '' }
 
 const results = []
 const check = (id, title, problems) => { results.push({ id, title, problems }); return problems.length === 0 }
