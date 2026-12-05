@@ -8,6 +8,7 @@
 - [GitHub CI 与测试部署边界（本地受控验证）](DEL-05-to-DEL-09-github-ci-deployment-boundary.md)
 - [范围冻结与数据库（S-01/02/04/05/06/08）](S-01-S-08-freeze-and-database.md)
 - [验证层 VER-01～VER-28（隔离 PG + 真实 Docker 沙箱）](VER-01-to-VER-28-foundation.md)
+- [Docker 验证执行器 Linux 实测（ADR-0014）](VER-10-docker-executor-linux.md)
 - [WF-01～WF-12 领域与数据库实测](WF-01-to-WF-12-foundation.md)
 - [SEC-01～SEC-12 身份与 Context 安全基础实测](SEC-01-to-SEC-12-foundation.md)
 - [EDGE-01～EDGE-11 Registry 与 SDK 基础实测](EDGE-01-to-EDGE-11-foundation.md)

@@ -657,3 +657,4 @@ P1.6、P2.6 全部通过。没有运行推送过：实验结束时 `git ls-remot
 - `scripts/check-repo.local.json` 不入库，需要 Owner 在本地创建，把内部账号名、内部项目名填进 `forbidden`。
 - 新克隆要先 `pnpm install`，`prepare` 脚本才会装上提交钩子。
 - `DockerVerificationExecutorIT.benignTaskPassesAndLeavesNoResidue` 在 Linux 上会失败，需要 Owner 决定怎么处理。CI 首次运行（GitHub Actions，run 47545602690）时 TypeScript 作业通过，Gateway 作业里这一项失败：良性任务在容器里 `exit=1`，其余 30 项集成测试通过。从代码看，原因在 `DockerVerificationExecutor`：容器以 `--user 65534:65534` 运行，挂载的任务目录由服务进程用默认权限创建，Linux 上容器内的用户写不进去（依据是读代码和 CI 日志，没有在 Linux 上单独复现）；macOS 的 Docker 对挂载目录的属主处理宽松，所以本机能过，VER-10 记的是 PASS。这是代码安全轨上的问题，本次没有改。CI 的 Gateway 作业随后收窄为单元测试加 `*PostgresIT`，与作业名一致。修正后的工作流第二次运行（run 47546019880）：两个作业都通过。
+- 该缺陷同日由 Owner 决定修复：ADR-0014 与三个提交（任务目录 1777、测试自管清理、CI 新增 `docker-executor` 作业），Linux 上的实测见 [VER-10-docker-executor-linux.md](VER-10-docker-executor-linux.md)。
