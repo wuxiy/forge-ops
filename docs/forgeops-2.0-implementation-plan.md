@@ -6,7 +6,7 @@
 >
 > 配套验收清单：[`forgeops-2.0-acceptance-checklist.md`](./forgeops-2.0-acceptance-checklist.md)
 >
-> 历史材料：`forgeops-architecture-v0.1.md` 与 `ACCEPTANCE.md` 只作为 V0.1 证据，不作为 2.0 实现约束。
+> 历史材料：`legacy/forgeops-architecture-v0.1.md` 与 `legacy/ACCEPTANCE.md` 只作为 V0.1 证据，不作为 2.0 实现约束。
 >
 > 2026-09-16：验证层并入 2.0 实施线（ADR-0001～0013，索引见 [`adr/README.md`](./adr/README.md)）。ADR-0013 已取代 ADR-0003 的双执行通道方案：2.0 默认只启用 Paseo，Multica 不进入 P0 主链；决议 #2/#3/#4/#6、第 3 节两项“明确不做”、第 5.3 节状态模型与 Phase 6 已按 ADR 正式修订（正文标注修订处）；其余决议不变。
 

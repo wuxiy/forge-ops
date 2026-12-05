@@ -226,7 +226,7 @@ mvn verify
 
 V0.1 架构、验收与接入说明仅作历史材料，不是 2.0 的部署或接口说明：
 
-- [V0.1 架构](forgeops-architecture-v0.1.md) · [V0.1 验收记录](ACCEPTANCE.md) · [V0.1 接入说明](docs/integration-guide.md)
+- [V0.1 架构](legacy/forgeops-architecture-v0.1.md) · [V0.1 验收记录](legacy/ACCEPTANCE.md) · [V0.1 接入说明](legacy/integration-guide.md)
 
 ## 许可证
 
