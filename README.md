@@ -72,7 +72,7 @@ ForgeOps Gateway ──service credential──► forgeops-paseo-runtime ──
 | `deploy/`、`scripts/`、`registry/v2/` | 2.0 部署栈、验证脚本、项目注册样例 | — |
 | `docs/` | 实施计划、验收清单、ADR、实测证据、部署指南 | — |
 
-`multica/`、`policy/`、`schemas/` 等其余目录属于 V0.1 历史材料，不是 2.0 的部署或接口说明，清单见 [`docs/agents/v0.1-legacy.md`](docs/agents/v0.1-legacy.md)。
+`multica/`、`policy/`、`registry/projects/`、`schemas/` 等其余目录属于 V0.1 历史材料，不是 2.0 的部署或接口说明。
 
 ## 快速开始
 
@@ -222,7 +222,7 @@ mvn verify
 - [架构决策记录（ADR）](docs/adr/README.md) — 验证层并入后的决议修订与设计定稿
 - [现有实测证据](docs/evidence/v2.0/README.md)
 - [SDK 接入说明](sdk/forgeops-feedback-core/README.md) — 令牌格式与宿主后端的签发要求
-- [AGENTS.md](AGENTS.md) — 在本仓库工作的人或 AI agent 的入口，下分构建与测试、架构、约定、环境、V0.1 清单五篇（`docs/agents/`）
+- [AGENTS.md](AGENTS.md) — 在本仓库工作的人或 AI agent 的入口：协作规则、环境信息、质量检查
 
 V0.1 架构、验收与接入说明仅作历史材料，不是 2.0 的部署或接口说明：
 

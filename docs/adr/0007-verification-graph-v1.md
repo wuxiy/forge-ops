@@ -61,4 +61,4 @@ provenance=`LLM` 的边在计算中只能收紧、不能放宽：
 - `ProjectCatalog` Schema 扩展 `capabilities` 与图谱新鲜度配置（EDGE-01..03 纪律延伸）。
 - 验收清单新增 `VER-18`～`VER-20`（影响集正确性、单调收紧负向、保守回退）。
 - 历史覆盖率（test→symbol 映射）不在 V1：影响集精度受限于模块粒度，由保守回退兜底；升级符号级时一并引入。
-- 提案的"Quality Graph"称谓废弃，统一叫 Verification Graph（见 CONTEXT.md）。
+- 提案的"Quality Graph"称谓废弃，统一叫 Verification Graph。

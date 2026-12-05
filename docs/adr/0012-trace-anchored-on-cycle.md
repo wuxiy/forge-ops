@@ -30,5 +30,5 @@ V0.2 提案要求新建全局 Engineering Trace ID 贯穿 Task→Run→PR→CI�
 ## 影响
 
 - 验收 `VER-16` 收紧：外键锚定同一 Cycle + plan ID 回传校验。
-- 提案的 Engineering Trace 作为**展示层概念**保留（未来 OpenScope 视图按本关联模型渲染），作为 ID 体系废弃；词条见 CONTEXT.md。
+- 提案的 Engineering Trace 作为**展示层概念**保留（未来 OpenScope 视图按本关联模型渲染），作为 ID 体系废弃。
 - 未来引入 OTel 时以 cycle 为锚点关联 span，无需迁移 ID。
