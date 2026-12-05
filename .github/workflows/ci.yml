@@ -60,7 +60,21 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-      # DockerVerificationExecutorIT 需要真实 Docker，而且它挂载的任务目录在 Linux 上对容器内的用户不可写，
-      # 目前只能在 macOS 上通过。这里只跑单元测试和 PostgreSQL 集成测试，Docker 那一项留到本机跑（VER-10）。
+      # Docker 执行器的集成测试在下面的 docker-executor 作业里单独跑；这里只跑单元测试和 PostgreSQL 集成测试。
       - run: mvn -B verify -Dit.test='*PostgresIT' -Dsurefire.failIfNoSpecifiedTests=false -Dfailsafe.failIfNoSpecifiedTests=false
+        working-directory: gateway/forgeops-gateway
+
+  docker-executor:
+    name: Docker 验证执行器（Linux）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      # VER-10/21/22/23 的一次性 Docker 沙箱曾只在 macOS 本机实测；ADR-0014 之后任务目录对容器用户可写，
+      # 在 Linux 上也真实运行。
+      - run: mvn -B verify -Dit.test='DockerVerificationExecutorIT' -Dsurefire.failIfNoSpecifiedTests=false -Dfailsafe.failIfNoSpecifiedTests=false
         working-directory: gateway/forgeops-gateway
