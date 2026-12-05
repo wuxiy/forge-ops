@@ -176,7 +176,7 @@ const PATTERNS = [
   ['内网域名', /\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:internal|lan|local|corp|intra|home|lab)\b/gi],
 ]
 const ALLOW = new Set(['host.docker.internal', 'example.internal', 'forgeops.local', 'verify.local', 'forgeops.internal', 'check-repo.local']) // 末项是本地补充规则的文件名
-const localRulesFile = path.join(ROOT, 'scripts/check-repo.local.json')
+const localRulesFile = path.join(ROOT, 'scripts/check-repo.local.json') // 本地补充规则（gitignore 已排除）：{"forbidden":["内部标识或内部账号名"],"allow":["要放行的占位域名后缀"]}
 const localRules = fs.existsSync(localRulesFile) ? JSON.parse(fs.readFileSync(localRulesFile, 'utf8')) : { forbidden: [], allow: [] }
 const allowed = (text) => [...ALLOW, ...localRules.allow].some(a => text.endsWith(a)) // 占位域名按后缀放行
 /** 扫描文本行，返回 [{ line, kind }]；不返回命中的原文。 */
