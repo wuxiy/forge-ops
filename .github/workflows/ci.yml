@@ -1,0 +1,64 @@
+# 仓库规则的执行点。规则本身只有一份：scripts/check-repo.mjs 与 Maven/pnpm 的配置；这里只负责跑它们。
+name: ci
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+jobs:
+  workspace:
+    name: TypeScript、仓库规则、提交标题
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - name: "这次推送里的提交标题（main 只接收 merge: dev → main）"
+        if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
+        run: >-
+          node scripts/check-repo.mjs
+          --range="${{ github.event.before }}..HEAD"
+          ${{ github.ref == 'refs/heads/main' && '--on-main' || '' }}
+
+  gateway:
+    name: Gateway 单元测试与 PostgreSQL 集成测试
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: forgeops
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: forgeops_v2
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U forgeops"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      FORGEOPS_DB_URL: jdbc:postgresql://127.0.0.1:5432/forgeops_v2
+      FORGEOPS_DB_USER: forgeops
+      FORGEOPS_DB_PASSWORD: ci-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: mvn -B verify
+        working-directory: gateway/forgeops-gateway
