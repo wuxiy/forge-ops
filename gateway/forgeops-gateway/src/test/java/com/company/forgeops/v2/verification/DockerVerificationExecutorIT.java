@@ -11,6 +11,7 @@ import com.company.forgeops.v2.verification.executor.VerificationExecutor;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermission;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -91,6 +92,19 @@ class DockerVerificationExecutorIT {
         assertEquals("exit=0", result.message());
         assertNotNull(result.outputDigest());
         assertEquals(0, dockerNetworkCount(), "no verification networks remain");
+    }
+
+    @Test
+    void ver10taskDirectoryIsWritableByTheContainerUser() throws Exception {
+        // ADR-0014：Linux 上任务目录按默认权限只有属主可写，曾在 Linux CI 上把良性任务打成 exit=1；
+        // macOS 的 Docker 对挂载目录的属主宽松，掩盖过这个问题，所以这里直接断言目录权限而不是只看运行结果。
+        var task = new VerificationExecutor.ExecutorTask(UUID.randomUUID(), "E2E", 1, IMAGE, List.of("true"),
+                "head-sha", null);
+        var result = executor().execute(task);
+        assertTrue(result.passed(), result.message());
+        var permissions = Files.getPosixFilePermissions(taskRoot.resolve(task.planId() + "-E2E-1"));
+        assertTrue(permissions.contains(PosixFilePermission.OTHERS_WRITE) && permissions.contains(PosixFilePermission.OTHERS_EXECUTE),
+                "the task directory must be writable by the unprivileged container user, was: " + permissions);
     }
 
     @Test

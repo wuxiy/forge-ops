@@ -75,6 +75,7 @@ public class DockerVerificationExecutor implements VerificationExecutor {
         Path taskDir = properties.getExecutorTaskRoot().resolve(task.planId() + "-" + task.category() + "-"
                 + task.attempt());
         Files.createDirectories(taskDir);
+        writableByContainerUser(taskDir);
         if (task.seedDir() != null && Files.isDirectory(task.seedDir())) {
             copySeed(task.seedDir(), taskDir.resolve("seed"));
         }
@@ -101,6 +102,20 @@ public class DockerVerificationExecutor implements VerificationExecutor {
             if (cleanup.exitCode() != 0) {
                 log.warn("verification network cleanup failed for {}: {}", network, safeMessage(cleanup));
             }
+        }
+    }
+
+    /**
+     * ADR-0014：容器内以非特权用户 65534 运行，任务目录必须让它可写。Linux 的默认权限只有属主可写，
+     * macOS 的 Docker 对挂载目录的属主处理宽松，曾在 Linux CI 上把良性任务打成 exit=1。sticky 位
+     * （同 /tmp 语义）允许创建文件但不允许互删；沙箱限制不变。经 chmod 子进程设置：java.nio 的 POSIX
+     * 权限接口表达不了 sticky 位。失败只记警告，任务会在运行时以 TASK_FAILED 可见地失败。
+     */
+    private static void writableByContainerUser(Path dir) throws IOException, InterruptedException {
+        Process chmod = new ProcessBuilder("chmod", "1777", dir.toString()).redirectErrorStream(true).start();
+        String output = new String(chmod.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        if (!chmod.waitFor(15, TimeUnit.SECONDS) || chmod.exitValue() != 0) {
+            log.warn("cannot make the verification task directory writable for the container user ({}): {}", dir, output);
         }
     }
 

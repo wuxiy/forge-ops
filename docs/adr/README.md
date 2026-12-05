@@ -17,5 +17,6 @@
 | [0011](0011-planner-deterministic-fallback.md) | Planner 确定性回退 | LLM 是增强不是依赖；四情形回退确定性计划不阻断；预算项目只能收紧；tree SHA 缓存 | — |
 | [0012](0012-trace-anchored-on-cycle.md) | Trace 关联模型 | cycle 锚定不建新 ID；CI 经 plan ID 回传；OpenScope/OTel 后移 | — |
 | [0013](0013-single-paseo-execution-multica-deferred.md) | 单 Paseo 默认执行，Multica 延后 | 全部 Agent 角色默认走 Paseo；Multica 退出 P0 主链；第二 Provider 需满足准入门槛 | 决议 #2、#3、#4；取代 ADR-0003 |
+| [0014](0014-verification-task-dir-writable-by-container-user.md) | 验证任务目录对容器用户可写 | 任务目录 1777（sticky）；沙箱限制不变；执行器 IT 进入 Linux CI | — |
 
 配套验收：`forgeops-2.0-acceptance-checklist.md` 第 10 节 `VER-01`～`VER-28`。
