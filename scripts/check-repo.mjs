@@ -52,10 +52,11 @@ const AGENT_DOCS = () => ['AGENTS.md', 'README.md', ...files.filter(f => f.start
 {
   const problems = []
   const NEEDS_INFRA = /@SpringBootTest|DataSource|jdbc:|PostgreSQL|"docker"/
+  const TEST_CLASS = /@(?:Test|ParameterizedTest|RepeatedTest|TestFactory|TestTemplate)\b/ // 测试辅助类（如集成测试隔离）不在此列
   for (const f of files.filter(f => f.startsWith('gateway/forgeops-gateway/src/test/java/') && f.endsWith('.java'))) {
-    const needs = NEEDS_INFRA.test(read(f))
+    const src = read(f), needs = NEEDS_INFRA.test(src)
     if (f.endsWith('IT.java') && !needs) problems.push(`${f}：以 IT 结尾却不依赖外部环境，应是 *Test`)
-    if (!f.endsWith('IT.java') && needs) problems.push(`${f}：依赖数据库或 Spring 上下文，必须以 IT 结尾交给 failsafe`)
+    if (!f.endsWith('IT.java') && needs && TEST_CLASS.test(src)) problems.push(`${f}：依赖数据库或 Spring 上下文，必须以 IT 结尾交给 failsafe`)
   }
   check('test-layering', 'Gateway 测试分层：*Test 不依赖外部环境，*IT 由 failsafe 运行', problems)
 }
@@ -188,7 +189,7 @@ const privacyHits = (lines) => {
       let m
       while ((m = re.exec(line)) !== null) {
         const text = kind === '口令字面量' ? m[1] : m[0]
-        const literal = kind !== '口令字面量' || (!PLACEHOLDER.test(text) && !/^(?:\$|\?|<|\{|\.{1,2}\/|\/|\\)/.test(text) && !line.includes('$(') && !/[\u3400-\u9fff]/.test(text) && !/^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*$/.test(text) && !/-$/.test(text))
+        const literal = kind !== '口令字面量' || (!PLACEHOLDER.test(text) && !/^(?:\$|\?|<|\{|\.{1,2}\/|\/|\\)/.test(text) && !line.includes('$(') && !/[\u3400-\u9fff]/.test(text) && !/^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*$/.test(text) && !/^[A-Za-z_][\w.]*\($/.test(text) && !/-$/.test(text)) // 末尾两条：变量、调用表达式（System.getenv(）不是字面量
         if (literal && !allowed(text)) hits.push({ line: i + 1, kind })
         if (m.index === re.lastIndex) re.lastIndex++
       }
