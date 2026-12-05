@@ -187,3 +187,46 @@ README、实施计划、验收清单、ADR、证据、V0.1 文档在三个条件
 - 环境差异如实注明：前 10 个运行在共享对象库的 worktree 里，之后的在独立克隆里。
 
 **通道二：模型账号的使用上限。** 2026-12-05 22:16，两个任务 2 的运行（条件 C、条件 B）被 5 小时使用上限中断（错误 1308），当时都没有产生任何改动，按现状评分都是 7.14。预登记只允许"模型接口错误且尚未产生任何工具调用"时重跑，本次已经产生过工具调用，属于偏离。偏离的理由：故障来自外部、与条件无关、没有留下任何改动。两个运行各重跑一次，使用同一模型；之后的运行改为串行派发，避免再次触顶。
+
+## 2. 转成机制的内容
+
+盘点按条目计（要点、表格行、命令），基线 `8452271` 上共 9 个文件、44,864 字节、268 条：复述代码或类型的 191 条，可由机制强制的 42 条，判断性的 35 条。逐文件的字节数和分类见第 4 节的表。
+
+### 2.1 仓库检查器 `scripts/check-repo.mjs`
+
+`pnpm check` 依次运行类型检查、测试和下面 11 项检查。提交时由 `core.hooksPath=.githooks` 指向的 `commit-msg` 钩子调用，`pnpm prepare` 负责安装。
+
+| 检查 | 替代了哪段文字 | 验证 |
+|---|---|---|
+| `toolchain` | pnpm、Node、JDK、Maven 的版本要求 | 版本写在 `package.json`、`.npmrc`、`pom.xml`，检查器核对三处一致 |
+| `test-layering` | `*Test` 不依赖外部环境，`*IT` 由 failsafe 运行 | 扫描测试源码 |
+| `migrations` | 迁移只前向、命名 `V<n>__`、`ddl-auto: validate` | 扫描迁移目录与配置 |
+| `v2-isolation` | 2.0 源码与脚本不引用 V0.1 的组件、接口、路径、端口 | 扫描源码与脚本，逐项放行实测需要的引用 |
+| `terms` | "V0.1"只指历史材料，"V0.2"废弃 | 扫描入库文本 |
+| `evidence` | 证据登记在 README、带执行日期、结果只用五个枚举、未签收不写"验收完成" | 接入时发现 12 个证据文件未登记、1 个缺日期，已补 |
+| `verify-scripts` | curl 绕过代理、退出码 0/1/2/3、端口与容器名互不冲突 | 扫描四个验证脚本 |
+| `doc-links` | agent 会顺着找的文档，相对链接必须有效 | 扫描根指令、`docs/`、`legacy/` 的链接 |
+| `legacy-marked` | V0.1 材料集中在 `legacy/` 并自我标明 | 扫描 `legacy/*.md` 前 8 行与 workspace 配置 |
+| `privacy` | 环境信息不写进入库文件，示例用占位符 | 地址、登录、口令、令牌、内网域名五类模式，占位域名按后缀放行，内部标识由本地 `scripts/check-repo.local.json` 补充；不回显命中的原文 |
+| `commit-messages` | 提交标题格式、`main` 只接收合并、提交说明不含环境信息 | `--message=` 供钩子用，`--range=` 与 `--on-main` 供 CI 用 |
+| `agents-budget` | 根指令不超过 1.8 KB | 防止可自动化的规则被写回根指令 |
+
+实测：
+
+- 检查器入库后开始扫描自己的源码，`check-repo.local.json` 这个文件名符合内网域名模式，按后缀放行。
+- 把实验里那条带环境信息的提交说明交给钩子：拒绝，指出第 2 行、私有地址，不回显原文。干净的说明放行。基线之前 40 个提交的说明扫描，0 处命中。
+- `legacy/` 迁移后 `doc-links`、`legacy-marked` 通过。
+
+### 2.2 其他机制
+
+| 机制 | 替代了哪段文字 | 验证 |
+|---|---|---|
+| Maven Enforcer：Java 21、Maven 3.6+ | 工具链表格 | `mvn test` 通过 |
+| `package.json` 的 `engines` 与 `.npmrc` 的 `engine-strict` | Node 22+、pnpm 10.33.0 | `pnpm install` 通过 |
+| `WorkflowOwnershipTest` | "只有 workflow 包能修改 Feedback 状态" | 基线通过；在 `FeedbackV2Controller` 里植入一次 `transitionTo` 调用后失败 |
+| `IntegrationTestIsolation` | "集成测试每次要用空的隔离库" | 见下 |
+| 四个验证脚本的 `curl --noproxy` | 排障里的代理说明 | 设置失效的 `http_proxy` 后，不加 `--noproxy` 返回 `000`，加上返回 `200` |
+| `AgentContracts.parseVerificationPlan` 的类别重叠检查 | 无。审计时发现 `overlap` 集合只写不读 | 先写回归测试，确认失败；再改代码，确认通过；`mvn test` 497 项全过 |
+| `.github/workflows/ci.yml` | "推送后由 Owner 做集成测试"里的机械部分 | 两个作业（TypeScript 工作区、Gateway + PostgreSQL 服务），YAML 已校验；推送后核对运行结果 |
+
+关于 `IntegrationTestIsolation`：原文档说"复用非空库会撞上 `uq_verification_plan_open`"，实测 3 次都没有复现。真正的问题是集成测试把持久工作留在宿主环境里：21 个 `QUEUED`、3 个 `RUNNING` 的 Run，62 条 `PENDING`、65 条 `RETRYING` 的 Outbox 事件，以及宿主仓库里的 worktree 和分支。现在每个 Spring 上下文建一个临时 schema 和一个临时 git 仓库，JVM 退出时清理。在已有数据的库上连续运行两次 `mvn verify -Dit.test='*PostgresIT'`：都是 exit 0，496 项单元测试与 24 项集成测试 0 失败，宿主仓库没有新增 worktree 和分支，没有残留的 schema 和临时仓库。
