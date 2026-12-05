@@ -20,6 +20,16 @@ class AgentContractsVerificationSchemaTest {
              "skippedCategories":[]}""";
 
     @Test
+    void overlappingSelectionIsInvalidOutput() {
+        String overlap = """
+            {"riskLevel":"MEDIUM","summary":"same category on both sides",
+             "selectedCategories":[{"category":"BUILD","reason":"required"}],
+             "skippedCategories":[{"category":"BUILD","reason":"skip"}]}""";
+        assertThrows(IllegalArgumentException.class,
+                () -> AgentContracts.parseVerificationPlan(JsonMapper.shared(), overlap));
+    }
+
+    @Test
     void validPlanParsesWithSelections() {
         VerificationPlanResult result = AgentContracts.parseVerificationPlan(JsonMapper.shared(), VALID);
         assertEquals("MEDIUM", result.riskLevel());
