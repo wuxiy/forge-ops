@@ -173,7 +173,7 @@ const PATTERNS = [
   ['令牌形态', /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36}\b|\bgithub_pat_[A-Za-z0-9_]{22,}\b|\bglpat-[A-Za-z0-9_-]{20,}\b|\bAKIA[0-9A-Z]{16}\b|\bxox[baprs]-[A-Za-z0-9-]{10,}\b|\bsk-[A-Za-z0-9]{32,}\b|\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b|-----BEGIN [A-Z ]*PRIVATE KEY-----/g],
   ['内网域名', /\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:internal|lan|local|corp|intra|home|lab)\b/gi],
 ]
-const ALLOW = new Set(['host.docker.internal', 'example.internal', 'forgeops.local', 'verify.local', 'forgeops.internal'])
+const ALLOW = new Set(['host.docker.internal', 'example.internal', 'forgeops.local', 'verify.local', 'forgeops.internal', 'check-repo.local']) // 末项是本地补充规则的文件名
 const localRulesFile = path.join(ROOT, 'scripts/check-repo.local.json')
 const localRules = fs.existsSync(localRulesFile) ? JSON.parse(fs.readFileSync(localRulesFile, 'utf8')) : { forbidden: [], allow: [] }
 const allowed = (text) => [...ALLOW, ...localRules.allow].some(a => text.endsWith(a)) // 占位域名按后缀放行
