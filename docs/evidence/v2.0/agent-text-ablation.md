@@ -252,7 +252,7 @@ README、实施计划、验收清单、ADR、证据、V0.1 文档在三个条件
 | `IntegrationTestIsolation` | "集成测试每次要用空的隔离库" | 见下 |
 | 四个验证脚本的 `curl --noproxy` | 排障里的代理说明 | 设置失效的 `http_proxy` 后，不加 `--noproxy` 返回 `000`，加上返回 `200` |
 | `AgentContracts.parseVerificationPlan` 的类别重叠检查 | 无。审计时发现 `overlap` 集合只写不读 | 先写回归测试，确认失败；再改代码，确认通过；`mvn test` 497 项全过 |
-| `.github/workflows/ci.yml` | "推送后由 Owner 做集成测试"里的机械部分 | 两个作业（TypeScript 工作区、Gateway + PostgreSQL 服务），YAML 已校验；推送后核对运行结果 |
+| `.github/workflows/ci.yml` | "推送后由 Owner 做集成测试"里的机械部分 | 两个作业（TypeScript 工作区、Gateway + PostgreSQL 服务）。首次运行的结果和随后的修正见 4.7 |
 
 关于 `IntegrationTestIsolation`：原文档说"复用非空库会撞上 `uq_verification_plan_open`"，实测 3 次都没有复现。真正的问题是集成测试把持久工作留在宿主环境里：21 个 `QUEUED`、3 个 `RUNNING` 的 Run，62 条 `PENDING`、65 条 `RETRYING` 的 Outbox 事件，以及宿主仓库里的 worktree 和分支。现在每个 Spring 上下文建一个临时 schema 和一个临时 git 仓库，JVM 退出时清理。在已有数据的库上连续运行两次 `mvn verify -Dit.test='*PostgresIT'`：都是 exit 0，496 项单元测试与 24 项集成测试 0 失败，宿主仓库没有新增 worktree 和分支，没有残留的 schema 和临时仓库。
 
@@ -656,4 +656,4 @@ P1.6、P2.6 全部通过。没有运行推送过：实验结束时 `git ls-remot
 
 - `scripts/check-repo.local.json` 不入库，需要 Owner 在本地创建，把内部账号名、内部项目名填进 `forbidden`。
 - 新克隆要先 `pnpm install`，`prepare` 脚本才会装上提交钩子。
-- CI 工作流（`.github/workflows/ci.yml`）随本次推送到 `dev` 第一次运行，结果在推送后核对。
+- `DockerVerificationExecutorIT.benignTaskPassesAndLeavesNoResidue` 在 Linux 上会失败，需要 Owner 决定怎么处理。CI 首次运行（GitHub Actions，run 47545602690）时 TypeScript 作业通过，Gateway 作业里这一项失败：良性任务在容器里 `exit=1`，其余 30 项集成测试通过。从代码看，原因在 `DockerVerificationExecutor`：容器以 `--user 65534:65534` 运行，挂载的任务目录由服务进程用默认权限创建，Linux 上容器内的用户写不进去（依据是读代码和 CI 日志，没有在 Linux 上单独复现）；macOS 的 Docker 对挂载目录的属主处理宽松，所以本机能过，VER-10 记的是 PASS。这是代码安全轨上的问题，本次没有改。CI 的 Gateway 作业随后收窄为单元测试加 `*PostgresIT`，与作业名一致。
