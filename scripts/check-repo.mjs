@@ -177,7 +177,18 @@ const PATTERNS = [
 ]
 const ALLOW = new Set(['host.docker.internal', 'example.internal', 'forgeops.local', 'verify.local', 'forgeops.internal', 'check-repo.local']) // 末项是本地补充规则的文件名
 const localRulesFile = path.join(ROOT, 'scripts/check-repo.local.json') // 本地补充规则（gitignore 已排除）：{"forbidden":["内部标识或内部账号名"],"allow":["要放行的占位域名后缀"]}
-const localRules = fs.existsSync(localRulesFile) ? JSON.parse(fs.readFileSync(localRulesFile, 'utf8')) : { forbidden: [], allow: [] }
+let localRules = { forbidden: [], allow: [] }
+let localRulesProblem = '' // 这个文件靠手工编辑；解析失败不让整个检查器崩溃，进 privacy 的结果列表
+if (fs.existsSync(localRulesFile)) {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(localRulesFile, 'utf8'))
+    if (Array.isArray(parsed.forbidden) && parsed.forbidden.every(x => typeof x === 'string')
+        && Array.isArray(parsed.allow) && parsed.allow.every(x => typeof x === 'string')) localRules = parsed
+    else localRulesProblem = '格式应为 {"forbidden":["…"],"allow":["…"]}，两个数组里都只能是字符串'
+  } catch (broken) {
+    localRulesProblem = '不是合法 JSON：' + broken.message
+  }
+}
 const allowed = (text) => [...ALLOW, ...localRules.allow].some(a => text.endsWith(a)) // 占位域名按后缀放行
 /** 扫描文本行，返回 [{ line, kind }]；不返回命中的原文。 */
 const privacyHits = (lines) => {
@@ -200,6 +211,7 @@ const privacyHits = (lines) => {
 }
 {
   const problems = []
+  if (localRulesProblem) problems.push(`scripts/check-repo.local.json：${localRulesProblem}`)
   const TEXT_FILE = /\.(?:md|txt|ya?ml|json|ts|tsx|js|mjs|vue|java|sql|sh|conf|example|html|css|toml|xml|properties)$/i
   const SKIP = /^(?:pnpm-lock\.yaml|examples\/demo-app\/.*\.vite\/|sdk\/forgeops-feedback-bundle\/|assets\/)/
   for (const f of files) {
